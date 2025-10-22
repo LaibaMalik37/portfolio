@@ -1,103 +1,264 @@
-import Image from "next/image";
+"use client";
+import { useState, useEffect } from "react";
 
-export default function Home() {
+export default function Page() {
+  const [active, setActive] = useState("home");
+  const [darkMode, setDarkMode] = useState(true);
+  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [submitted, setSubmitted] = useState(false);
+
+  // ✅ Background color control
+  useEffect(() => {
+    document.body.style.backgroundColor = darkMode ? "#0a0a0a" : "#f9fafb";
+  }, [darkMode]);
+
+  // ✅ Form handlers
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitted(true);
+    setFormData({ name: "", email: "", message: "" });
+  };
+
+  // ✅ Projects data
+  const projects = [
+    {
+      title: "AI Portfolio Generator",
+      desc: "An AI tool that builds your personal portfolio automatically. It uses NLP and Machine Learning to understand user skills and generate complete portfolio designs intelligently.",
+      link: "#",
+    },
+    {
+      title: "3D Endless Runner Game",
+      desc: "A Subway Surfers–style 3D running game using Three.js & React.",
+      link: "#",
+    },
+    {
+      title: "E-Commerce App",
+      desc: "A modern shopping app built with Next.js and TailwindCSS.",
+      link: "#",
+    },
+  ];
+
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <div
+      className={`min-h-screen flex flex-col items-center relative transition-all duration-700 ${
+        darkMode ? "text-white" : "text-gray-900"
+      }`}
+      style={{
+        backgroundImage: darkMode
+          ? "url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1950&q=80')"
+          : "url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1950&q=80')",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
+      {/* Overlay */}
+      <div
+        className={`absolute inset-0 ${
+          darkMode ? "bg-black/70 backdrop-blur-sm" : "bg-white/70 backdrop-blur-sm"
+        }`}
+      ></div>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+      {/* Navbar */}
+      <nav className="w-full fixed top-0 z-50 py-4 bg-black/60 backdrop-blur-md flex justify-between px-6 items-center">
+        {/* ✅ Profile Picture + Glow + Professional Title */}
+        <div
+          className="flex items-center gap-3 cursor-pointer group"
+          onClick={() => setActive("home")}
+        >
+          <img
+            src="/front.jpg"
+            alt="Profile"
+            className="w-[100px] h-[100px] rounded-full border border-blue-400 object-cover transition-all duration-700 ease-in-out group-hover:shadow-[0_0_40px_15px_rgba(59,130,246,0.6)] group-hover:scale-105"
+          />
+          <div className="flex flex-col leading-tight">
+            <h1 className="text-2xl font-bold text-blue-400">Laiba’s Portfolio</h1>
+            <p className="text-sm text-gray-300">Welcome to my Portfolio</p>
+            <p className="text-[13px] text-blue-400 italic">
+              Professional AI & Web Developer
+            </p>
+          </div>
         </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+        <div className="flex gap-6 items-center">
+          {["home", "about", "projects", "contact"].map((section) => (
+            <button
+              key={section}
+              onClick={() => setActive(section)}
+              className={`capitalize font-semibold transition-all duration-300 ${
+                active === section
+                  ? "text-blue-400 border-b-2 border-blue-400"
+                  : "text-gray-300 hover:text-blue-300"
+              }`}
+            >
+              {section}
+            </button>
+          ))}
+
+          {/* Dark/Light Toggle */}
+          <button
+            onClick={() => setDarkMode(!darkMode)}
+            className="ml-4 px-3 py-2 rounded-full border border-gray-500 hover:bg-blue-600 transition"
+          >
+            {darkMode ? "🌞 Light" : "🌙 Dark"}
+          </button>
+        </div>
+      </nav>
+
+      {/* Main Content */}
+      <div className="flex-1 flex items-center justify-center text-center px-6 mt-24 relative z-10">
+        <div className="p-8 rounded-2xl bg-black/40 backdrop-blur-md border border-gray-700 shadow-xl max-w-4xl animate-fadeIn">
+          {/* Home */}
+          {active === "home" && (
+            <div>
+              <h2 className="text-5xl font-bold text-blue-400 mb-4">
+                Welcome to My Portfolio
+              </h2>
+              <p className="text-lg text-gray-200">
+                Hi, I’m <b>Laiba Malik</b> — a passionate{" "}
+                <b>Web Developer</b> and <b>AI Developer</b> who loves building
+                creative digital experiences.
+              </p>
+            </div>
+          )}
+
+          {/* About */}
+          {active === "about" && (
+            <div>
+              <h2 className="text-4xl font-bold text-blue-400 mb-4">About Me</h2>
+              <p className="text-lg text-gray-200 leading-relaxed">
+                I’m a creative developer skilled in{" "}
+                <span className="text-blue-400">Next.js, React, and AI tools</span>.
+                I focus on merging artificial intelligence with modern web design.
+                My passion lies in developing intelligent systems like chatbots,
+                automated portfolio builders, and AI-based content generators.
+                I’ve studied how neural networks, deep learning, and natural
+                language processing can change the future of the web. 🚀 <br />
+                My goal is to use AI to make websites smarter, more interactive,
+                and more human — because I believe technology should understand
+                people, not the other way around.
+              </p>
+            </div>
+          )}
+
+          {/* Projects */}
+          {active === "projects" && (
+            <div>
+              <h2 className="text-4xl font-bold text-blue-400 mb-8">
+                My Projects
+              </h2>
+              <div className="grid md:grid-cols-3 gap-6">
+                {projects.map((proj, i) => (
+                  <a
+                    key={i}
+                    href={proj.link}
+                    className="p-5 rounded-xl bg-gray-900/60 border border-gray-700 hover:border-blue-500 hover:shadow-[0_0_20px_#3b82f6] transition-all duration-300"
+                  >
+                    <h3 className="text-xl font-semibold text-blue-400 mb-2">
+                      {proj.title}
+                    </h3>
+                    <p className="text-gray-300 text-sm">{proj.desc}</p>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Contact */}
+          {active === "contact" && (
+            <div>
+              <h2 className="text-4xl font-bold text-blue-400 mb-4">
+                Contact Me
+              </h2>
+              <form
+                onSubmit={handleSubmit}
+                className="space-y-4 max-w-md mx-auto text-left"
+              >
+                <label className="block text-gray-300 text-sm">
+                  Name:
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleChange}
+                    required
+                    className="w-full mt-1 p-2 rounded bg-gray-900 border border-gray-700 text-white"
+                  />
+                </label>
+
+                <label className="block text-gray-300 text-sm">
+                  Email:
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleChange}
+                    required
+                    className="w-full mt-1 p-2 rounded bg-gray-900 border border-gray-700 text-white"
+                  />
+                </label>
+
+                <label className="block text-gray-300 text-sm">
+                  Message:
+                  <textarea
+                    name="message"
+                    value={formData.message}
+                    onChange={handleChange}
+                    required
+                    rows={4}
+                    className="w-full mt-1 p-2 rounded bg-gray-900 border border-gray-700 text-white"
+                  />
+                </label>
+
+                <button
+                  type="submit"
+                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded transition"
+                >
+                  Send Message
+                </button>
+              </form>
+
+              {submitted && (
+                <p className="mt-4 text-green-400 font-medium text-center">
+                  ✅ Message received successfully! (demo)
+                </p>
+              )}
+
+              {/* ✅ Email Info */}
+              <div className="mt-6 text-center text-gray-300">
+                <p>You can also reach me directly at:</p>
+                <p className="text-blue-400 font-semibold">
+                  📧 laibamalik38901@gmail.com
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Footer */}
+      <footer className="py-6 text-center text-gray-400 border-t border-gray-800 w-full mt-10 relative z-10 bg-black/60">
+        <p>© 2025 Laiba Malik | Built with 💙 using Next.js</p>
       </footer>
+
+      {/* Animation CSS */}
+      <style jsx>{`
+        @keyframes fadeIn {
+          0% {
+            opacity: 0;
+            transform: translateY(20px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-fadeIn {
+          animation: fadeIn 0.8s ease forwards;
+        }
+      `}</style>
     </div>
   );
 }
