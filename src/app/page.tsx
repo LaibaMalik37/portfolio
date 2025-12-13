@@ -1,262 +1,189 @@
 "use client";
-import { useState, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
+import Image from "next/image";
 
-export default function Page() {
-  const [active, setActive] = useState("home");
-  const [darkMode, setDarkMode] = useState(true);
-  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
-  const [submitted, setSubmitted] = useState(false);
+export default function Portfolio() {
+  const aboutRef = useRef<HTMLDivElement>(null!);
+  const projectsRef = useRef<HTMLDivElement>(null!);
+  const galleryRef = useRef<HTMLDivElement>(null!);
+  const contactRef = useRef<HTMLDivElement>(null!);
 
-  // ✅ Background color control
+  const [isClient, setIsClient] = useState(false);
+  const [stars, setStars] = useState<
+    { id: number; top: number; left: number; size: number; color: string; duration: number }[]
+  >([]);
+
+  useEffect(() => setIsClient(true), []);
+
   useEffect(() => {
-    document.body.style.backgroundColor = darkMode ? "#0a0a0a" : "#f9fafb";
-  }, [darkMode]);
+    if (!isClient) return;
+    const colors = ["#FF3CAC", "#784BA0", "#2B86C5", "#FF6B6B", "#FFD93D", "#00F5D4", "#FF69B4", "#FF4500"];
+    const generatedStars = Array.from({ length: 100 }).map((_, i) => ({
+      id: i,
+      top: Math.random() * window.innerHeight,
+      left: Math.random() * window.innerWidth,
+      size: 1 + Math.random() * 4,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      duration: 1 + Math.random() * 2,
+    }));
+    setStars(generatedStars);
+  }, [isClient]);
 
-  // ✅ Form handlers
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  const scrollToSection = (ref: React.RefObject<HTMLDivElement>) => {
+    ref.current?.scrollIntoView({ behavior: "smooth" });
   };
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitted(true);
-    setFormData({ name: "", email: "", message: "" });
-  };
-
-  // ✅ Projects data
-  const projects = [
-    {
-      title: "AI Portfolio Generator",
-      desc: "An AI tool that builds your personal portfolio automatically. It uses NLP and Machine Learning to understand user skills and generate complete portfolio designs intelligently.",
-      link: "#",
-    },
-    {
-      title: "3D Endless Runner Game",
-      desc: "A Subway Surfers–style 3D running game using Three.js & React.",
-      link: "#",
-    },
-    {
-      title: "E-Commerce App",
-      desc: "A modern shopping app built with Next.js and TailwindCSS.",
-      link: "#",
-    },
-  ];
 
   return (
-    <div
-      className={`min-h-screen flex flex-col items-center relative transition-all duration-700 ${
-        darkMode ? "text-white" : "text-gray-900"
-      }`}
-      style={{
-        backgroundImage: darkMode
-          ? "url('https://images.unsplash.com/photo-1517694712202-14dd9538aa97?auto=format&fit=crop&w=1950&q=80')"
-          : "url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1950&q=80')",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
-    >
-      {/* Overlay */}
-      <div
-        className={`absolute inset-0 ${
-          darkMode ? "bg-black/70 backdrop-blur-sm" : "bg-white/70 backdrop-blur-sm"
-        }`}
-      ></div>
+    <div className="relative min-h-screen text-white overflow-hidden">
+      {/* Background */}
+      <Image src="/bg-light.jpg" alt="Background" fill className="object-cover -z-10" />
+      <div className="absolute inset-0 bg-black/75 -z-10"></div>
 
-      {/* Navbar */}
-      <nav className="w-full fixed top-0 z-50 py-4 bg-black/60 backdrop-blur-md flex justify-between px-6 items-center">
-        {/* ✅ Profile Picture + Glow + Professional Title */}
-        <div
-          className="flex items-center gap-3 cursor-pointer group"
-          onClick={() => setActive("home")}
-        >
-          <img
-            src="/front.jpg"
-            alt="Profile"
-            className="w-[100px] h-[100px] rounded-full border border-blue-400 object-cover transition-all duration-700 ease-in-out group-hover:shadow-[0_0_40px_15px_rgba(59,130,246,0.6)] group-hover:scale-105"
+      {/* Animated Stars */}
+      {isClient &&
+        stars.map((star) => (
+          <div
+            key={star.id}
+            className="absolute rounded-full -z-10 animate-star"
+            style={{
+              top: star.top + "px",
+              left: star.left + "px",
+              width: star.size + "px",
+              height: star.size + "px",
+              backgroundColor: star.color,
+              animationDuration: star.duration + "s",
+            }}
           />
-          <div className="flex flex-col leading-tight">
-            <h1 className="text-2xl font-bold text-blue-400">Laiba’s Portfolio</h1>
-            <p className="text-sm text-gray-300">Welcome to my Portfolio</p>
-            <p className="text-[13px] text-blue-400 italic">
-              Professional AI & Web Developer
-            </p>
-          </div>
-        </div>
+        ))}
 
-        <div className="flex gap-6 items-center">
-          {["home", "about", "projects", "contact"].map((section) => (
+      {/* Corner Glow */}
+      {["top-left", "top-right", "bottom-left", "bottom-right"].map((pos, i) => (
+        <div
+          key={i}
+          className="absolute w-32 h-32 rounded-full opacity-50 blur-3xl animate-pulse"
+          style={{
+            background:
+              "linear-gradient(45deg, #00F5D4, #00D9F5, #3B82F6, #784BA0, #FF3CAC)",
+            top: pos.includes("top") ? 0 : "auto",
+            bottom: pos.includes("bottom") ? 0 : "auto",
+            left: pos.includes("left") ? 0 : "auto",
+            right: pos.includes("right") ? 0 : "auto",
+          }}
+        ></div>
+      ))}
+
+      <div className="relative z-10">
+        {/* Navbar */}
+        <nav className="flex justify-center space-x-6 py-6 text-lg font-semibold bg-gray-950/90 shadow-lg sticky top-0 z-50 backdrop-blur-md">
+          {[
+            { name: "About", ref: aboutRef },
+            { name: "Projects", ref: projectsRef },
+            { name: "Gallery", ref: galleryRef },
+            { name: "Contact", ref: contactRef },
+          ].map((item, i) => (
             <button
-              key={section}
-              onClick={() => setActive(section)}
-              className={`capitalize font-semibold transition-all duration-300 ${
-                active === section
-                  ? "text-blue-400 border-b-2 border-blue-400"
-                  : "text-gray-300 hover:text-blue-300"
-              }`}
+              key={i}
+              onClick={() => scrollToSection(item.ref)}
+              className="relative text-gray-300 hover:text-blue-400 transition duration-300 group"
             >
-              {section}
+              {item.name}
+              <span className="absolute left-0 bottom-0 w-0 h-[2px] bg-blue-500 group-hover:w-full transition-all duration-300 rounded-full shadow-[0_0_15px_#3b82f6]"></span>
             </button>
           ))}
+        </nav>
 
-          {/* Dark/Light Toggle */}
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="ml-4 px-3 py-2 rounded-full border border-gray-500 hover:bg-blue-600 transition"
-          >
-            {darkMode ? "🌞 Light" : "🌙 Dark"}
-          </button>
-        </div>
-      </nav>
+        {/* About */}
+        <section ref={aboutRef} className="text-center py-20">
+          <div className="flex justify-center mb-6">
+            <Image
+              src="/laiba.jpg"
+              alt="Laiba Malik"
+              width={150}
+              height={150}
+              className="rounded-full border-4 border-blue-400 shadow-lg transition duration-300 hover:shadow-blue-500 hover:shadow-xl"
+            />
+          </div>
+          <h1 className="text-4xl font-bold mb-2">Laiba Malik</h1>
+          <p className="text-gray-300 text-lg">
+            Front-End Developer | Next.js | Tailwind CSS
+          </p>
+          <p className="mt-4 text-gray-400 max-w-2xl mx-auto">
+            Developing interactive, responsive, and modern web experiences.
+            <br />
+            Turning ideas into beautiful, functional websites with Next.js & Tailwind.
+          </p>
+          <p className="mt-2 text-gray-400">📧 laibamalik38901@gmail.com</p>
+        </section>
 
-      {/* Main Content */}
-      <div className="flex-1 flex items-center justify-center text-center px-6 mt-24 relative z-10">
-        <div className="p-8 rounded-2xl bg-black/40 backdrop-blur-md border border-gray-700 shadow-xl max-w-4xl animate-fadeIn">
-          {/* Home */}
-          {active === "home" && (
-            <div>
-              <h2 className="text-5xl font-bold text-blue-400 mb-4">
-                Welcome to My Portfolio
-              </h2>
-              <p className="text-lg text-gray-200">
-                Hi, I’m <b>Laiba Malik</b> — a passionate{" "}
-                <b>Web Developer</b> and <b>AI Developer</b> who loves building
-                creative digital experiences.
-              </p>
-            </div>
-          )}
-
-          {/* About */}
-          {active === "about" && (
-            <div>
-              <h2 className="text-4xl font-bold text-blue-400 mb-4">About Me</h2>
-              <p className="text-lg text-gray-200 leading-relaxed">
-                I’m a creative developer skilled in{" "}
-                <span className="text-blue-400">Next.js, React, and AI tools</span>.
-                I focus on merging artificial intelligence with modern web design.
-                My passion lies in developing intelligent systems like chatbots,
-                automated portfolio builders, and AI-based content generators.
-                I’ve studied how neural networks, deep learning, and natural
-                language processing can change the future of the web. 🚀 <br />
-                My goal is to use AI to make websites smarter, more interactive,
-                and more human — because I believe technology should understand
-                people, not the other way around.
-              </p>
-            </div>
-          )}
-
-          {/* Projects */}
-          {active === "projects" && (
-            <div>
-              <h2 className="text-4xl font-bold text-blue-400 mb-8">
-                My Projects
-              </h2>
-              <div className="grid md:grid-cols-3 gap-6">
-                {projects.map((proj, i) => (
-                  <a
-                    key={i}
-                    href={proj.link}
-                    className="p-5 rounded-xl bg-gray-900/60 border border-gray-700 hover:border-blue-500 hover:shadow-[0_0_20px_#3b82f6] transition-all duration-300"
-                  >
-                    <h3 className="text-xl font-semibold text-blue-400 mb-2">
-                      {proj.title}
-                    </h3>
-                    <p className="text-gray-300 text-sm">{proj.desc}</p>
-                  </a>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Contact */}
-          {active === "contact" && (
-            <div>
-              <h2 className="text-4xl font-bold text-blue-400 mb-4">
-                Contact Me
-              </h2>
-              <form
-                onSubmit={handleSubmit}
-                className="space-y-4 max-w-md mx-auto text-left"
+        {/* Projects */}
+        <section ref={projectsRef} className="py-20 text-center">
+          <h2 className="text-3xl font-semibold mb-8">My Projects</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 px-6">
+            {["Portfolio", "AI App", "Game App"].map((title, i) => (
+              <div
+                key={i}
+                className="bg-gray-800/80 rounded-2xl p-6 shadow-lg transition duration-300 hover:scale-105 hover:shadow-[0_0_35px_#3b82f6] hover:border hover:border-blue-500"
               >
-                <label className="block text-gray-300 text-sm">
-                  Name:
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    required
-                    className="w-full mt-1 p-2 rounded bg-gray-900 border border-gray-700 text-white"
-                  />
-                </label>
-
-                <label className="block text-gray-300 text-sm">
-                  Email:
-                  <input
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                    className="w-full mt-1 p-2 rounded bg-gray-900 border border-gray-700 text-white"
-                  />
-                </label>
-
-                <label className="block text-gray-300 text-sm">
-                  Message:
-                  <textarea
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
-                    rows={4}
-                    className="w-full mt-1 p-2 rounded bg-gray-900 border border-gray-700 text-white"
-                  />
-                </label>
-
-                <button
-                  type="submit"
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 rounded transition"
-                >
-                  Send Message
-                </button>
-              </form>
-
-              {submitted && (
-                <p className="mt-4 text-green-400 font-medium text-center">
-                  ✅ Message received successfully! (demo)
-                </p>
-              )}
-
-              {/* ✅ Email Info */}
-              <div className="mt-6 text-center text-gray-300">
-                <p>You can also reach me directly at:</p>
-                <p className="text-blue-400 font-semibold">
-                  📧 laibamalik38901@gmail.com
+                <h3 className="text-xl font-bold mb-2">{title}</h3>
+                <p className="text-gray-400 text-sm">
+                  A modern project built using Next.js & Tailwind CSS.
                 </p>
               </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Gallery */}
+        <section ref={galleryRef} className="py-20 text-center">
+          <h2 className="text-3xl font-semibold mb-10">Gallery</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 px-6">
+            {[1, 2, 3, 4, 5, 6].map((n) => (
+              <Image
+                key={n}
+                src={`/gallery${n}.jpg`}
+                alt={`Gallery ${n}`}
+                width={400}
+                height={250}
+                className="rounded-xl shadow-md transition duration-300 hover:shadow-blue-500 hover:shadow-xl hover:scale-105"
+              />
+            ))}
+          </div>
+        </section>
+
+        {/* Contact */}
+        <section ref={contactRef} className="py-20 text-center bg-gray-950/90">
+          <h2 className="text-3xl font-semibold mb-10">Contact Me</h2>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 px-6 max-w-5xl mx-auto">
+            <div className="bg-gray-800/80 rounded-2xl p-6 shadow-lg transition duration-300 hover:scale-105 hover:shadow-[0_0_35px_#3b82f6] hover:border hover:border-blue-500">
+              <h3 className="text-xl font-bold mb-2 text-blue-400">Email</h3>
+              <p className="text-gray-300 break-all">laibamalik38901@gmail.com</p>
             </div>
-          )}
-        </div>
+            <div className="bg-gray-800/80 rounded-2xl p-6 shadow-lg transition duration-300 hover:scale-105 hover:shadow-[0_0_35px_#3b82f6] hover:border hover:border-blue-500">
+              <h3 className="text-xl font-bold mb-2 text-blue-400">Phone</h3>
+              <p className="text-gray-300">0331-8896174</p>
+            </div>
+            <div className="bg-gray-800/80 rounded-2xl p-6 shadow-lg transition duration-300 hover:scale-105 hover:shadow-[0_0_35px_#3b82f6] hover:border hover:border-blue-500">
+              <h3 className="text-xl font-bold mb-2 text-blue-400">Website</h3>
+              <p className="text-gray-300">chrome://laibacodes</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Footer */}
+        <footer className="text-center text-gray-500 py-6 border-t border-gray-800 text-sm">
+          © {new Date().getFullYear()} Laiba Malik — All Rights Reserved.
+        </footer>
       </div>
 
-      {/* Footer */}
-      <footer className="py-6 text-center text-gray-400 border-t border-gray-800 w-full mt-10 relative z-10 bg-black/60">
-        <p>© 2025 Laiba Malik | Built with 💙 using Next.js</p>
-      </footer>
-
-      {/* Animation CSS */}
       <style jsx>{`
-        @keyframes fadeIn {
-          0% {
-            opacity: 0;
-            transform: translateY(20px);
-          }
-          100% {
-            opacity: 1;
-            transform: translateY(0);
-          }
+        @keyframes star-blink {
+          0%, 100% { opacity: 0.2; transform: rotate(0deg); }
+          50% { opacity: 1; transform: rotate(180deg); }
         }
-        .animate-fadeIn {
-          animation: fadeIn 0.8s ease forwards;
+        .animate-star {
+          animation-name: star-blink;
+          animation-iteration-count: infinite;
+          animation-timing-function: ease-in-out;
         }
       `}</style>
     </div>

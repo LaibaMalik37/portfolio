@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Laiba's Snake - Levels & Highscore</title>
+  <style>
+    body {
+      margin: 0;
+      background: #000;
+      color: #0ff;
+      font-family: monospace;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #game {
+      box-shadow: 0 0 20px rgba(0,255,255,0.08);
+      border: 4px solid #00333a;
+      background: #071019;
+    }
+    .info {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      color: #0ff;
+      font-size: 14px;
+      user-select: none;
+    }
+    .hint {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      color: #8af;
+      font-size: 13px;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+
+<div class="info">
+  Laiba's Snake — Score: <span id="score">0</span>
+  &nbsp;|&nbsp; Level: <span id="level">1</span>
+  &nbsp;|&nbsp; High: <span id="high">0</span>
+</div>
+<canvas id="game" width="480" height="480"></canvas>
+<div class="hint">Use arrow keys to move • Press SPACE to Pause/Restart</div>
+
+<script>
+  // -----------------------
+  // Beginner-friendly Snake with Levels + Highscore
+  // -----------------------
+
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+
+  var box = 20;
+  var cols = canvas.width / box;
+  var rows = canvas.height / box;
+
+  // UI elements
+  var scoreEl = document.getElementById('score');
+  var levelEl = document.getElementById('level');
+  var highEl = document.getElementById('high');
+
+  // highscore from localStorage
+  var HS_KEY = 'laibaSnakeHigh';
+  var highScore = 0;
+  try {
+    var stored = localStorage.getItem(HS_KEY);
+    if (stored !== null) highScore = parseInt(stored, 10) || 0;
+  } catch (e) {
+    // localStorage might be blocked; ignore
+    highScore = 0;
+  }
+  highEl.textContent = highScore;
+
+  // snake start
+  var snake = [];
+  snake[0] = { x: Math.floor(cols/2), y: Math.floor(rows/2) };
+  snake[1] = { x: Math.floor(cols/2)-1, y: Math.floor(rows/2) };
+  snake[2] = { x: Math.floor(cols/2)-2, y: Math.floor(rows/2) };
+
+  var dir = 'RIGHT';
+
+  // colors for different levels (simple palette)
+  var levelBackgrounds = [
+    '#071019', // level 1
+    '#081117', // level 2 (slightly different)
+    '#102017', // level 3
+    '#191017', // level 4
+    '#201018', // level 5
+    '#102022', // level 6
+  ];
+
+  var food = spawnFood();
+  var score = 0;
+  var level = 1;
+  var speed = 120; // base speed
+  var gameLoop = setInterval(loop, speed);
+  var paused = false;
+
+  // draw one cell
+  function drawCell(x, y, color) {
+    ctx.fillStyle = color;
+    ctx.fillRect(x * box, y * box, box-1, box-1);
+  }
+
+  function spawnFood() {
+    while (true) {
+      var fx = Math.floor(Math.random() * cols);
+      var fy = Math.floor(Math.random() * rows);
+      var ok = true;
+      for (var i = 0; i < snake.length; i++) {
+        if (snake[i].x === fx && snake[i].y === fy) { ok = false; break; }
+      }
+      if (ok) return { x: fx, y: fy };
+    }
+  }
+
+  function hitSelf(head) {
+    for (var i = 0; i < snake.length; i++) {
+      if (snake[i].x === head.x && snake[i].y === head.y) return true;
+    }
+    return false;
+  }
+
+  function updateLevel() {
+    // level increases every 10 points
+    var newLevel = Math.floor(score / 10) + 1;
+    if (newLevel !== level) {
+      level = newLevel;
+      levelEl.textContent = level;
+      // change speed a bit on level up
+      if (speed > 40) {
+        speed = Math.max(40, speed - 8);
+        clearInterval(gameLoop);
+        gameLoop = setInterval(loop, speed);
+      }
+      // optional small beep on level up
+      try { levelBeep(); } catch(e){}
+    }
+  }
+
+  function loop() {
+    if (paused) return;
+
+    var head = { x: snake[0].x, y: snake[0].y };
+
+    if (dir === 'LEFT') head.x -= 1;
+    if (dir === 'RIGHT') head.x += 1;
+    if (dir === 'UP') head.y -= 1;
+    if (dir === 'DOWN') head.y += 1;
+
+    // wrap around
+    if (head.x < 0) head.x = cols - 1;
+    if (head.x >= cols) head.x = 0;
+    if (head.y < 0) head.y = rows - 1;
+    if (head.y >= rows) head.y = 0;
+
+    if (hitSelf(head)) {
+      // update highscore if needed
+      if (score > highScore) {
+        highScore = score;
+        highEl.textContent = highScore;
+        try { localStorage.setItem(HS_KEY, String(highScore)); } catch(e){}
+      }
+      alert('Game Over! Score: ' + score + '\nHighscore: ' + highScore + '\nHACKED BY LAIBA MALIK 💻👑');
+      resetGame();
+      return;
+    }
+
+    snake.unshift(head);
+
+    if (head.x === food.x && head.y === food.y) {
+      score += 1;
+      scoreEl.textContent = score;
+      food = spawnFood();
+      // small beep on eat
+      try { simpleBeep(); } catch(e){}
+      // update level & speed if applicable
+      updateLevel();
+    } else {
+      snake.pop();
+    }
+
+    drawAll();
+  }
+
+  function drawAll() {
+    // pick background color based on level
+    var bg = levelBackgrounds[(level - 1) % levelBackgrounds.length];
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // draw food
+    drawCell(food.x, food.y, '#ff3366');
+
+    // draw snake
+    for (var i = 0; i < snake.length; i++) {
+      if (i === 0) drawCell(snake[i].x, snake[i].y, '#00ffd0');
+      else drawCell(snake[i].x, snake[i].y, '#00b389');
+    }
+  }
+
+  // small beep using WebAudio
+  function simpleBeep() {
+    try {
+      var ctxA = new (window.AudioContext || window.webkitAudioContext)();
+      var o = ctxA.createOscillator();
+      var g = ctxA.createGain();
+      o.type = 'square';
+      o.frequency.value = 900;
+      o.connect(g);
+      g.connect(ctxA.destination);
+      g.gain.setValueAtTime(0.05, ctxA.currentTime);
+      o.start();
+      o.stop(ctxA.currentTime + 0.06);
+    } catch (e) {}
+  }
+  function levelBeep() {
+    try {
+      var ctxA = new (window.AudioContext || window.webkitAudioContext)();
+      var o = ctxA.createOscillator();
+      var g = ctxA.createGain();
+      o.type = 'sine';
+      o.frequency.value = 500 + (level * 30);
+      o.connect(g);
+      g.connect(ctxA.destination);
+      g.gain.setValueAtTime(0.04, ctxA.currentTime);
+      o.start();
+      o.stop(ctxA.currentTime + 0.12);
+    } catch (e) {}
+  }
+
+  // keyboard controls
+  window.addEventListener('keydown', function(e) {
+    var key = e.keyCode;
+    if (key === 37 && dir !== 'RIGHT') dir = 'LEFT';
+    if (key === 38 && dir !== 'DOWN') dir = 'UP';
+    if (key === 39 && dir !== 'LEFT') dir = 'RIGHT';
+    if (key === 40 && dir !== 'UP') dir = 'DOWN';
+    if (key === 32) {
+      if (!paused) {
+        paused = true;
+        ctx.fillStyle = 'rgba(0,0,0,0.6)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#0ff';
+        ctx.font = '20px monospace';
+        ctx.fillText('PAUSED - Press SPACE to Resume', 30, canvas.height / 2);
+      } else {
+        paused = false;
+      }
+    }
+  });
+
+  function resetGame() {
+    snake = [];
+    snake[0] = { x: Math.floor(cols/2), y: Math.floor(rows/2) };
+    snake[1] = { x: Math.floor(cols/2)-1, y: Math.floor(rows/2) };
+    snake[2] = { x: Math.floor(cols/2)-2, y: Math.floor(rows/2) };
+    dir = 'RIGHT';
+    food = spawnFood();
+    score = 0;
+    level = 1;
+    speed = 120;
+    scoreEl.textContent = score;
+    levelEl.textContent = level;
+    clearInterval(gameLoop);
+    gameLoop = setInterval(loop, speed);
+    paused = false;
+    drawAll();
+  }
+
+  // initial UI & draw
+  scoreEl.textContent = score;
+  levelEl.textContent = level;
+  highEl.textContent = highScore;
+  drawAll();
+  console.log("Laiba's Snake loaded. Use arrows to play. Good luck!");
+</script>
+</body>
+</html>
+</body>
+</html>
